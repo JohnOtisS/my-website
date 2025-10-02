@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legendary Pokémon Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff4e50, #f9d423);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .pokemon-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            max-width: calc(250px * 6 + 20px * 5);
+            margin: 0 auto;
+        }
+        .pokemon-card {
+            width: 250px;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.5s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+            transform-style: preserve-3d;
+        }
+
+        .pokemon-card:hover {
+            transform: perspective(1000px) rotateY(15deg) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .pokemon-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background-color: #f9f9f9;
+            padding: 10px;
+        }
+
+        .pokemon-info {
+            padding: 15px;
+        }
+
+        .pokemon-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .pokemon-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .pokemon-description {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Modal styles */
+        .pokemon-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .pokemon-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 80%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            animation: glow 2s infinite alternate;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-content.active {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            }
+            to {
+                box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 
+                            0 0 40px rgba(255, 165, 0, 0.6), 
+                            0 0 50px rgba(255, 69, 0, 0.4);
+            }
+        }
+
+        :root {
+        --normal-light: #e6e6d6;
+        --fire-light: #ffddcc;
+        --water-light: #ccddff;
+        --electric-light: #fff5cc;
+        --grass-light: #ccffcc;
+        --ice-light: #e0ffff;
+        --fighting-light: #f2cccc;
+        --poison-light: #ebccff;
+        --ground-light: #f5e6b3;
+        --flying-light: #e0ddff;
+        --psychic-light: #ffcce0;
+        --bug-light: #eaffcc;
+        --rock-light: #f0e5b8;
+        --ghost-light: #ded0ff;
+        --dragon-light: #d6ccff;
+        --dark-light: #d6cfc7;
+        --steel-light: #e6e6f2;
+        --fairy-light: #ffe6ec;
+        }
+
+
+        /* Type colors */
+        .normal { background-color: #A8A878; }
+        .fire { background-color: #F08030; }
+        .water { background-color: #6890F0; }
+        .electric { background-color: #F8D030; }
+        .grass { background-color: #78C850; }
+        .ice { background-color: #98D8D8; }
+        .fighting { background-color: #C03028; }
+        .poison { background-color: #A040A0; }
+        .ground { background-color: #E0C068; }
+        .flying { background-color: #A890F0; }
+        .psychic { background-color: #F85888; }
+        .bug { background-color: #A8B820; }
+        .rock { background-color: #B8A038; }
+        .ghost { background-color: #705898; }
+        .dragon { background-color: #7038F8; }
+        .dark { background-color: #705848; }
+        .steel { background-color: #B8B8D0; }
+        .fairy { background-color: #EE99AC; }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #333;
+            color: white;
+            border-radius: 10px;
+        }
+
+        @media (max-width: calc(250px * 5 + 20px * 4 + 40px)) {
+            body {
+                overflow-x: auto;
+            }
+            .pokemon-container {
+                justify-content: flex-start;
+                padding: 20px 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <h1>80 Legendary Pokémon Showcase</h1>
+        <p>Click on any Pokémon card to see it in full glory with a magical effect !</p>
+    </header>
+
+    <div class="pokemon-container" id="pokemonContainer">
+        <!-- Pokémon cards will be inserted here by JavaScript -->
+    </div>
+
+    <!-- Modal for enlarged view -->
+    <div class="pokemon-modal" id="pokemonModal">
+        <div class="modal-content" id="modalContent">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div id="modalPokemonContent"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>80 Legendary Pokémon Showcase | Designed By Otis</p>
+    </footer>
+
+    <script>
+        const legendaryPokemon = [
+            {
+                name: "Articuno",
+                types: ["ice", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/144.png",
+                description: "The Freeze Pokémon. Articuno is a legendary bird Pokémon that can control ice. It can create blizzards by freezing moisture in the air."
+            },
+            {
+                name: "Zapdos",
+                types: ["electric", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/145.png",
+                description: "The Electric Pokémon. Zapdos is a legendary bird Pokémon that has the ability to control electricity. It usually lives in thunderclouds."
+            },
+            {
+                name: "Moltres",
+                types: ["fire", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/146.png",
+                description: "The Flame Pokémon. Moltres is a legendary bird Pokémon that can control fire. Its appearance is said to indicate the coming of spring."
+            },
+            {
+                name: "Mewtwo",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+                description: "The Genetic Pokémon. Mewtwo is a psychic-type Pokémon created by genetic manipulation. It has incredible psychic powers and is extremely intelligent."
+            },
+            {
+                name: "Mew",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png",
+                description: "The New Species Pokémon. Mew is said to possess the genetic composition of all Pokémon. It is capable of making itself invisible at will."
+            },
+            {
+                name: "Raikou",
+                types: ["electric"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/243.png",
+                description: "The Thunder Pokémon. Raikou embodies the speed of lightning. It can fire thunderbolts from the rain clouds on its back."
+            },
+            {
+                name: "Entei",
+                types: ["fire"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/244.png",
+                description: "The Volcano Pokémon. Entei embodies the passion of magma. It is said that when it roars, a volcano erupts somewhere around the globe."
+            },
+            {
+                name: "Suicune",
+                types: ["water"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/245.png",
+                description: "The Aurora Pokémon. Suicune embodies the compassion of a pure spring of water. It runs across the land with gracefulness."
+            },
+            {
+                name: "Lugia",
+                types: ["psychic", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
+                description: "The Diving Pokémon. Lugia has the ability to calm raging storms. It is said to be the guardian of the seas."
+            },
+            {
+                name: "Ho-Oh",
+                types: ["fire", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+                description: "The Rainbow Pokémon. Ho-Oh's feathers glow in seven colors. It is said to bring eternal happiness to those who see it."
+            },
+            {
+                name: "Celebi",
+                types: ["psychic", "grass"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/251.png",
+                description: "The Time Travel Pokémon. Celebi can travel through time. Forests where Celebi appear are said to flourish with lush vegetation."
+            },
+            {
+                name: "Regirock",
+                types: ["rock"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/377.png",
+                description: "The Rock Peak Pokémon. Regirock's body is composed entirely of rocks. If it is damaged in battle, it will find new rocks to repair itself."
+            },
+            {
+                name: "Regice",
+                types: ["ice"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png",
+                description: "The Iceberg Pokémon. Regice's body was made during an ice age. It can control cold air at -328 degrees Fahrenheit."
+            },
+            {
+                name: "Registeel",
+                types: ["steel"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/379.png",
+                description: "The Iron Pokémon. Registeel's body is harder than any kind of metal. Its body is hollow, so no one knows what it eats."
+            },
+            {
+                name: "Latias",
+                types: ["dragon", "psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
+                description: "The Eon Pokémon. Latias is highly intelligent and capable of understanding human speech. It can fold its wings to fly faster than a jet."
+            },
+            {
+                name: "Latios",
+                types: ["dragon", "psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+                description: "The Eon Pokémon. Latios will only open its heart to a Trainer with a compassionate spirit. It can fly faster than a jet plane by folding its forelegs."
+            },
+            {
+                name: "Kyogre",
+                types: ["water"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png",
+                description: "The Sea Basin Pokémon. Kyogre is said to be the personification of the sea itself. It can expand the oceans by causing torrential rains that last for days."
+            },
+            {
+                name: "Groudon",
+                types: ["ground"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/383.png",
+                description: "The Continent Pokémon. Groudon is said to be the personification of the land itself. It can cause magma to erupt and expand the continents."
+            },
+            {
+                name: "Rayquaza",
+                types: ["dragon", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png",
+                description: "The Sky High Pokémon. Rayquaza flies forever in the ozone layer, where it feeds on water and other particles. It can stop fights between Kyogre and Groudon."
+            },
+            {
+                name: "Jirachi",
+                types: ["steel", "psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png",
+                description: "The Wish Pokémon. Jirachi will awaken from its sleep of a thousand years if you sing to it in a voice of purity. It has the ability to grant any wish."
+            },
+            {
+                name: "Deoxys",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/386.png",
+                description: "The DNA Pokémon. Deoxys emerged from a virus that came from space. It can change its form to adapt to different situations."
+            },
+            {
+                name: "Uxie",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/480.png",
+                description: "The Knowledge Pokémon. Uxie is said to have the ability to erase the memory of those who see its eyes. It represents knowledge."
+            },
+            {
+                name: "Mesprit",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/481.png",
+                description: "The Emotion Pokémon. Mesprit is said to have taught humans the nobility of sorrow, pain, and joy. It represents emotion."
+            },
+            {
+                name: "Azelf",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/482.png",
+                description: "The Willpower Pokémon. Azelf is said to have given humans the determination to face difficulties. It represents willpower."
+            },
+            {
+                name: "Dialga",
+                types: ["steel", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png",
+                description: "The Temporal Pokémon. Dialga can control time. It is said that time flows when Dialga's heart beats."
+            },
+            {
+                name: "Palkia",
+                types: ["water", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/484.png",
+                description: "The Spatial Pokémon. Palkia can warp space. It is said to live in a gap in the spatial dimension parallel to ours."
+            },
+            {
+                name: "Giratina",
+                types: ["ghost", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png",
+                description: "The Renegade Pokémon. Giratina was banished for its violence. It silently gazed upon the old world from the Distortion World."
+            },
+            {
+                name: "Darkrai",
+                types: ["dark"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/491.png",
+                description: "The Pitch-Black Pokémon. Darkrai can lull people to sleep and make them dream. It is active during nights of the new moon."
+            },
+            {
+                name: "Shaymin",
+                types: ["grass"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/492.png",
+                description: "The Gratitude Pokémon. Shaymin can dissolve toxins in the air to instantly transform ruined land into a lush field of flowers."
+            },
+            {
+                name: "Arceus",
+                types: ["normal"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/493.png",
+                description: "The Alpha Pokémon. Arceus is said to have shaped the universe with its 1,000 arms. It is the creator of the Pokémon world."
+            },
+                        {
+                name: "Victini",
+                types: ["psychic", "fire"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/494.png",
+                description: "The Victory Pokémon. This Pokémon brings victory. It is said that Trainers with Victini always win, regardless of the type of encounter."
+            },
+            {
+                name: "Cobalion",
+                types: ["steel", "fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/638.png",
+                description: "The Iron Will Pokémon. It has a body and heart of steel. Its glare is sufficient to make even an unruly Pokémon obey it."
+            },
+            {
+                name: "Terrakion",
+                types: ["rock", "fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/639.png",
+                description: "The Cavern Pokémon. Its charge is strong enough to break through a giant castle wall in one blow."
+            },
+            {
+                name: "Virizion",
+                types: ["grass", "fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/640.png",
+                description: "The Grassland Pokémon. Its head sprouts horns as sharp as blades. It moves with the speed and grace of a master swordsman."
+            },
+            {
+                name: "Tornadus",
+                types: ["flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/641.png",
+                description: "The Cyclone Pokémon. The lower half of its body is wrapped in a cloud of energy. It zooms through the sky at 200 mph."
+            },
+            {
+                name: "Thundurus",
+                types: ["electric", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/642.png",
+                description: "The Bolt Strike Pokémon. As it flies around, it shoots lightning all over the place and causes forest fires."
+            },
+            {
+                name: "Reshiram",
+                types: ["dragon", "fire"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png",
+                description: "The Vast White Pokémon. This Pokémon appears in legends. It uses fire to help humans who want to build a world of truth."
+            },
+            {
+                name: "Zekrom",
+                types: ["dragon", "electric"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/644.png",
+                description: "The Deep Black Pokémon. This Pokémon appears in legends. It uses electricity to help humans who want to build an ideal world."
+            },
+            {
+                name: "Landorus",
+                types: ["ground", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/645.png",
+                description: "The Abundance Pokémon. From the forces of lightning and wind, it creates energy to give nutrients to the soil and make the land abundant."
+            },
+            {
+                name: "Kyurem",
+                types: ["dragon", "ice"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/646.png",
+                description: "The Boundary Pokémon. It generates a powerful freezing energy inside itself, but its body became frozen when the energy leaked out."
+            },
+            {
+                name: "Keldeo",
+                types: ["water", "fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/647.png",
+                description: "The Colt Pokémon. By blasting water from its hooves, it can glide across water. It excels at using leg moves in battle."
+            },
+            {
+                name: "Meloetta",
+                types: ["normal", "psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/648.png",
+                description: "The Melody Pokémon. Its melodies are sung with a special vocalization method that can control the feelings of those who hear it."
+            },
+            {
+                name: "Genesect",
+                types: ["bug", "steel"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/649.png",
+                description: "The Paleozoic Pokémon. This ancient bug Pokémon was altered by Team Plasma. They upgraded its cannon and added a drive to its back."
+            },
+            {
+                name: "Xerneas",
+                types: ["fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/716.png",
+                description: "The Life Pokémon. When the horns on its head shine in seven colors, it is said to be sharing everlasting life."
+            },
+            {
+                name: "Yveltal",
+                types: ["dark", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/717.png",
+                description: "The Destruction Pokémon. When its life comes to an end, it absorbs the life energy of every living thing and turns into a cocoon once more."
+            },
+            {
+                name: "Zygarde",
+                types: ["dragon", "ground"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/718.png",
+                description: "The Order Pokémon. This Pokémon monitors the ecosystem. It has enough power to overwhelm even Xerneas or Yveltal."
+            },
+            {
+                name: "Diancie",
+                types: ["rock", "fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/719.png",
+                description: "The Jewel Pokémon. It can instantly create many diamonds by compressing the carbon in the air between its hands."
+            },
+            {
+                name: "Hoopa",
+                types: ["psychic", "ghost"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/720.png",
+                description: "The Mischief Pokémon. This troublemaker sends anything and everything to faraway places using its loop, which can warp space."
+            },
+            {
+                name: "Volcanion",
+                types: ["fire", "water"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/721.png",
+                description: "The Steam Pokémon. It expels its internal steam from the arms on its back. It has enough power to blow away a mountain."
+            },
+            {
+                name: "Type: Null",
+                types: ["normal"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/772.png",
+                description: "The Synthetic Pokémon. The heavy control mask it wears suppresses its intrinsic capabilities. This Pokémon has some hidden special power."
+            },
+                        {
+                name: "Cosmog",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/789.png",
+                description: "The Nebula Pokémon. In its initial form, it can't do much. As it absorbs more light, it grows and eventually evolves into either Solgaleo or Lunala."
+            },
+            {
+                name: "Solgaleo",
+                types: ["psychic", "steel"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png",
+                description: "The Sunne Pokémon. It is said to be the personification of the sun. When light radiates from its body, it becomes as blinding as the sun itself."
+            },
+            {
+                name: "Lunala",
+                types: ["psychic", "ghost"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/792.png",
+                description: "The Moone Pokémon. It is said to be the personification of the moon. When bathed in moonlight, its third eye activates and it can see through dimensions."
+            },
+            {
+                name: "Necrozma",
+                types: ["psychic"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/800.png",
+                description: "The Prism Pokémon. This Pokémon is said to have come from another world. It can absorb light to transform into its powerful Ultra form."
+            },
+                        {
+                name: "Tapu Koko",
+                types: ["electric", "fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/785.png",
+                description: "The Land Spirit Pokémon. This guardian deity of Melemele Island is brimming with curiosity. It summons thunderclouds and stores their lightning."
+            },
+            {
+                name: "Tapu Lele",
+                types: ["psychic", "fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/786.png",
+                description: "The Land Spirit Pokémon. This guardian deity of Akala Island can scatter scales that heal others. It cares deeply for other Pokémon."
+            },
+            {
+                name: "Tapu Bulu",
+                types: ["grass", "fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/787.png",
+                description: "The Land Spirit Pokémon. This guardian deity of Ula'ula Island makes vegetation grow and controls it. It's known for its strength and bravery."
+            },
+            {
+                name: "Tapu Fini",
+                types: ["water", "fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/788.png",
+                description: "The Land Spirit Pokémon. This guardian deity of Poni Island can create a pure water veil that repels any impurity and prevents all harm."
+            },
+            {
+                name: "Marshadow",
+                types: ["fighting", "ghost"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/802.png",
+                description: "The Gloomdweller Pokémon. This Pokémon can conceal itself in shadows and steal the power of its opponents by copying their movements."
+            },
+            {
+                name: "Zeraora",
+                types: ["electric"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/807.png",
+                description: "The Thunderclap Pokémon. It electrifies its claws and tears through its enemies with ferocious speed. It's kindhearted but can be terrifying when angered."
+            },
+            {
+                name: "Meltan",
+                types: ["steel"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/808.png",
+                description: "The Hex Nut Pokémon. It's made of liquid metal and can use its arms to corrode metal and absorb it into its own body."
+            },
+            {
+                name: "Melmetal",
+                types: ["steel"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/809.png",
+                description: "The Hex Nut Pokémon. It can generate electricity from its metal body. In ancient times, it was worshiped for its power to create metal."
+            },
+            {
+                name: "Zacian",
+                types: ["fairy"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png",
+                description: "The Warrior Pokémon. Known as a legendary hero, this Pokémon absorbs metal particles, transforming them into a weapon it uses to battle."
+            },
+            {
+                name: "Zamazenta",
+                types: ["fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/889.png",
+                description: "The Warrior Pokémon. Its ability to deflect any attack led to it being known as the Fighting Master's Shield and inspired a form of martial arts."
+            },
+            {
+                name: "Eternatus",
+                types: ["poison", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/890.png",
+                description: "The Gigantic Pokémon. The core on its chest absorbs energy from the Dynamax phenomenon. This Pokémon is the source of Galar's Power Spots."
+            },
+            {
+                name: "Kubfu",
+                types: ["fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/891.png",
+                description: "The Wushu Pokémon. Kubfu trains hard to perfect its moves. The moves it masters will determine which form it takes when it evolves."
+            },
+            {
+                name: "Urshifu",
+                types: ["fighting", "dark"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/892.png",
+                description: "The Wushu Pokémon. Inhabiting the mountains of a distant region, this Pokémon races across sheer cliffs, training its legs and refining its moves."
+            },
+            {
+                name: "Zarude",
+                types: ["dark", "grass"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/893.png",
+                description: "The Rogue Monkey Pokémon. It lives in a pack in the deep forest. It's incredibly aggressive, and the other Pokémon of the forest fear it."
+            },
+            {
+                name: "Regieleki",
+                types: ["electric"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/894.png",
+                description: "The Electron Pokémon. Its entire body is made up of a single organ that generates electrical energy. It can unleash extremely high voltage."
+            },
+            {
+                name: "Regidrago",
+                types: ["dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
+                description: "The Dragon Orb Pokémon. Its body is composed of crystallized dragon energy. It's said to have the powers of every dragon Pokémon."
+            },
+            {
+                name: "Glastrier",
+                types: ["ice"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/896.png",
+                description: "The Wild Horse Pokémon. Glastrier emits intense cold from its hooves. It's also a belligerent Pokémon—anything it wants, it takes by force."
+            },
+            {
+                name: "Spectrier",
+                types: ["ghost"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/897.png",
+                description: "The Swift Horse Pokémon. It probes its surroundings with all its senses save one—it doesn't use its eyes. Spectrier's kicks are said to separate soul from body."
+            },
+            {
+                name: "Calyrex",
+                types: ["psychic", "grass"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/898.png",
+                description: "The King Pokémon. It ruled all of Galar in ancient times. It has the power to cause hearts to mend and plants to spring forth."
+            },
+            {
+                name: "Enamorus",
+                types: ["fairy", "flying"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/905.png",
+                description: "The Love-Hate Pokémon. When it flies to this land from across the sea, the bitter winter comes to an end. It has a capricious, turbulent temperament."
+            },
+                        {
+                name: "Pecharunt",
+                types: ["poison", "ghost"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1025.png",
+                description: "The Toxic Chain Pokémon. It controls people and Pokémon by feeding them its poisonous mochi. The chain on its body is used to bind targets."
+            },
+            {
+                name: "Koraidon",
+                types: ["fighting", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1007.png",
+                description: "The Winged King Pokémon. This ancient Pokémon was revered as a mighty guardian. It can change its form to optimize mobility for land or water travel."
+            },
+            {
+                name: "Miraidon",
+                types: ["electric", "dragon"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1008.png",
+                description: "The Iron Serpent Pokémon. A futuristic Pokémon that can change its form to maximize efficiency. Its electricity generation comes from its crest and throat."
+            },
+            {
+                name: "Terapagos",
+                types: ["normal"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1024.png",
+                description: "The Hidden Treasure Pokémon. This small Pokémon glows with a mysterious light. When in danger, it retracts into its shell and crystallizes the energy around it."
+            },
+                        {
+                name: "Ogerpon",
+                types: ["grass"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1017.png",
+                description: "The Mask Pokémon. This mysterious Pokémon wears different masks that change its appearance and type. Each mask holds a different power and personality."
+            },
+            {
+                name: "Okidogi",
+                types: ["poison", "fighting"],
+                image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1012.png",
+                description: "The Loyal Dog Pokémon. One of the 'Loyal Three' from Kitakami. Its chain-like fur is packed with toxic power. Though brutish, it's fiercely loyal to its allies."
+            }        
+        ];
+
+        const pokemonContainer = document.getElementById('pokemonContainer');
+        const pokemonModal = document.getElementById('pokemonModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalPokemonContent = document.getElementById('modalPokemonContent');
+        const closeModal = document.getElementById('closeModal');
+
+        // Create Pokémon cards
+        legendaryPokemon.forEach(pokemon => {
+            const card = document.createElement('div');
+            card.className = 'pokemon-card';
+            
+            const image = document.createElement('img');
+            image.className = 'pokemon-image';
+            image.src = pokemon.image;
+            image.alt = pokemon.name;
+            
+            const info = document.createElement('div');
+            info.className = 'pokemon-info';
+            
+            const name = document.createElement('h2');
+            name.className = 'pokemon-name';
+            name.textContent = pokemon.name;
+            
+            const types = document.createElement('div');
+            pokemon.types.forEach(type => {
+                const typeSpan = document.createElement('span');
+                typeSpan.className = `pokemon-type ${type}`;
+                typeSpan.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+                types.appendChild(typeSpan);
+            });
+            
+            const description = document.createElement('p');
+            description.className = 'pokemon-description';
+            description.textContent = pokemon.description;
+            
+            info.appendChild(name);
+            info.appendChild(types);
+            info.appendChild(description);
+            
+            card.appendChild(image);
+            card.appendChild(info);
+            
+            // Add click event to show modal
+            card.addEventListener('click', () => {
+                showPokemonModal(pokemon);
+            });
+            
+            pokemonContainer.appendChild(card);
+        });
+
+        // Close modal when clicking outside content
+        pokemonModal.addEventListener('click', (e) => {
+            if (e.target === pokemonModal) {
+                closePokemonModal();
+            }
+        });
+
+        // Close modal when clicking X button
+        closeModal.addEventListener('click', closePokemonModal);
+
+        // Function to show Pokémon in modal
+        function showPokemonModal(pokemon) {
+            modalPokemonContent.innerHTML = `
+                <img src="${pokemon.image}" alt="${pokemon.name}" class="pokemon-image" style="height: 300px; width: 100%; margin-bottom: 20px;">
+                <h2 style="font-size: 2rem; margin-bottom: 10px;">${pokemon.name}</h2>
+                <div style="margin-bottom: 15px;">
+                    ${pokemon.types.map(type => 
+                        `<span class="pokemon-type ${type}">${type.charAt(0).toUpperCase() + type.slice(1)}</span>`
+                    ).join(' ')}
+                </div>
+                <p style="font-size: 1.1rem; line-height: 1.6;">${pokemon.description}</p>
+            `;
+            
+            pokemonModal.classList.add('active');
+            setTimeout(() => {
+                modalContent.classList.add('active');
+            }, 10);
+            
+            // Prevent scrolling when modal is open
+            document.body.style.overflow = 'hidden';
+        }
+        // Thêm vào script
+        document.querySelectorAll('.pokemon-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const primaryType = this.querySelector('.pokemon-type').classList[1];
+                document.body.style.background = `linear-gradient(135deg, var(--${primaryType}-light), #f5f5f5)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                document.body.style.background = '#f5f5f5';
+            });
+        });
+        // Function to close modal
+        function closePokemonModal() {
+            modalContent.classList.remove('active');
+            setTimeout(() => {
+                pokemonModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+        
+    </script>
+</body>
+</html>
